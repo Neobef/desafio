@@ -25,15 +25,19 @@ form{display:inline}button{cursor:pointer;border:1px solid var(--br);background:
 .riesgo{color:var(--bad);border:1px solid var(--bad);margin-left:6px;font-size:11px;padding:0 6px;border-radius:8px}
 .k{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.k div{background:var(--bg);border:1px solid var(--br);border-radius:10px;padding:10px}.k b{font-size:24px;display:block}.k span{color:var(--mu);font-size:12px}
 .mu{color:var(--mu)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:420px}.cal a,.cal span.h{text-align:center;padding:4px 0;border-radius:6px;text-decoration:none;color:var(--tx);font-size:13px;border:1px solid transparent}.cal span.h{color:var(--mu);font-size:11px}
+.cal a.fuera{opacity:.35}.cal a.sel{background:var(--ac);color:#fff}.cal a.hoy{border-color:var(--ac)}.cal small{display:block;color:var(--bad);font-size:10px;min-height:12px}.cal a.sel small{color:#fff}
+.nav a,.nav button{display:inline-block;border:1px solid var(--br);background:var(--bg);color:var(--tx);border-radius:6px;padding:3px 10px;text-decoration:none;margin-right:4px}
 </style>
 </head>
 <body>
 <header><div class="top">
   <b>No-show · Agenda</b>
+  {{-- No hay login real: se elige la secretaria en una lista y se guarda al cambiarla. --}}
   <form method="post" action="{{ route('reloj') }}">@csrf
-    <select name="secretaria">@foreach(['Secretaria 1','Secretaria 2'] as $s)<option @selected(session('secretaria')===$s)>{{ $s }}</option>@endforeach</select>
-    <input type="datetime-local" style="display:none" name="ahora" value="{{ \App\Support\Reloj::ahora()->format('Y-m-d\TH:i') }}">
-    <button style="display:none" >Aplicar hora</button>
+    <label class="mu">Secretaria
+      <select name="secretaria" onchange="this.form.submit()">@foreach(['Secretaria 1','Secretaria 2'] as $s)<option @selected(session('secretaria')===$s)>{{ $s }}</option>@endforeach</select>
+    </label>
   </form>
 </div></header>
 <nav>

@@ -2,18 +2,14 @@
 
 namespace Tests\Feature;
 
-// use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+/** Prueba de humo: la portada redirige a la agenda. */
 class ExampleTest extends TestCase
 {
-    /**
-     * A basic test example.
-     */
-    public function test_the_application_returns_a_successful_response(): void
+    /** "/" redirige a /agenda (en vez de mostrar la página de bienvenida de Laravel). */
+    public function test_la_portada_redirige_a_la_agenda(): void
     {
-        $response = $this->get('/');
-
-        $response->assertStatus(200);
+        $this->get('/')->assertRedirect('/agenda');
     }
 }

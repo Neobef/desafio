@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 Route::redirect('/', '/agenda');
 Route::get('/agenda', [WebController::class, 'agenda'])->name('agenda');
 Route::get('/espera', [WebController::class, 'espera'])->name('espera');
+Route::get('/pacientes/{paciente}', [WebController::class, 'paciente'])->name('paciente');
 Route::get('/cupos', [WebController::class, 'cupos'])->name('cupos');
 Route::get('/panel', [WebController::class, 'panel'])->name('panel');
 Route::post('/reloj', [WebController::class, 'reloj'])->name('reloj');

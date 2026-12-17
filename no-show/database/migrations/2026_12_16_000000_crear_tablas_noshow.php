@@ -30,7 +30,8 @@ return new class extends Migration
             $t->string('profesional_id');
             $t->string('box');
             $t->unsignedInteger('especialidad_codigo');
-            $t->unsignedInteger('tipo_consulta_codigo')->nullable();
+            $t->unsignedInteger('tipo_consulta_codigo')->nullable();      // N°231: 1 primera, 2 seguimiento
+            $t->unsignedSmallInteger('tipo_identificador')->nullable();   // N°231: 7 = N° historia clínica
             $t->string('paciente_id')->index();
             $t->string('estado')->default('agendada');
         });
@@ -42,6 +43,7 @@ return new class extends Migration
             $t->string('prioridad');                  // Alta | Media | Baja
             $t->date('fecha_ingreso');
             $t->string('centro_id');
+            $t->unsignedSmallInteger('tipo_identificador')->nullable();
             $t->boolean('activa')->default(true);     // false cuando acepta un cupo
         });
 

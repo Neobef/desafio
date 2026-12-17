@@ -23,8 +23,7 @@ class ListaEsperaService
     public function candidatos(Cupo $cupo): Collection
     {
         $yaOfrecidos = $cupo->ofertas()->pluck('paciente_id');
-        $conCitaEnEsaHora = Cita::where('inicio', $cupo->inicio)
-            ->where('estado', '!=', 'cancelada')->pluck('paciente_id');
+        $conCitaEnEsaHora = $this->conflictos($cupo)->keys();
 
         return ListaEspera::where('activa', true)
             ->where('especialidad_codigo', $cupo->especialidad_codigo)
@@ -34,6 +33,35 @@ class ListaEsperaService
             ->orderByRaw("CASE prioridad WHEN 'Alta' THEN 0 WHEN 'Media' THEN 1 ELSE 2 END")
             ->orderBy('fecha_ingreso')
             ->get();
+    }
+
+    /** R4: citas activas que se solapan con el cupo, indexadas por paciente_id. */
+    public function conflictos(Cupo $cupo): Collection
+    {
+        return Cita::where('estado', '!=', 'cancelada')->whereDate('inicio', $cupo->inicio->toDateString())->get()
+            ->filter(fn (Cita $c) => $c->inicio->lt($cupo->fin()) && $cupo->inicio->lt($c->fin()))
+            ->keyBy('paciente_id');
+    }
+
+    /**
+     * Personas que esperan esta especialidad pero no pueden recibir el cupo, con el motivo (R4).
+     * Sirve para explicar en pantalla por qué alguien "se saltó".
+     */
+    public function descartados(Cupo $cupo): Collection
+    {
+        $conflictos = $this->conflictos($cupo);
+
+        return ListaEspera::where('activa', true)->where('especialidad_codigo', $cupo->especialidad_codigo)
+            ->orderByRaw("CASE prioridad WHEN 'Alta' THEN 0 WHEN 'Media' THEN 1 ELSE 2 END")->orderBy('fecha_ingreso')->get()
+            ->map(function (ListaEspera $w) use ($cupo, $conflictos) {
+                $motivo = match (true) {
+                    $w->centro_id !== $cupo->centro_id => "espera en otro centro ({$w->centro_id})",
+                    $conflictos->has($w->paciente_id) => 'ya tiene la cita '.$conflictos[$w->paciente_id]->id.' a esa hora',
+                    default => null,
+                };
+
+                return $motivo ? ['paciente_id' => $w->paciente_id, 'prioridad' => $w->prioridad, 'motivo' => $motivo] : null;
+            })->filter()->values();
     }
 
     /** Crea la oferta para la primera persona de la lista. Si no queda nadie, marca el cupo. */

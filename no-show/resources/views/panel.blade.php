@@ -16,10 +16,19 @@
     <div><b>{{ $r['ofertas']['no_contesta'] ?? 0 }}</b><span>sin respuesta</span></div>
   </div>
 </div>
+@php($h = $r['historial_6m'])
+<div class="card"><h3>Últimos 6 meses (historial de asistencia)</h3>
+  <div class="k">
+    <div><b>{{ $h->get('asistio', 0) }}</b><span>asistieron</span></div>
+    <div><b>{{ $h->get('no_asistio', 0) }}</b><span>no asistieron</span></div>
+    <div><b>{{ $h->get('cancelada', 0) }}</b><span>canceladas</span></div>
+    <div><b>{{ $h->sum() ? round(($h->get('no_asistio', 0) + $h->get('cancelada', 0)) * 100 / $h->sum()).'%' : '—' }}</b><span>de citas perdidas</span></div>
+  </div>
+</div>
 <div class="card"><h3>Recordatorios: a quién llamar primero</h3>
   <div class="mu">Orden: más inasistencias en 90 días, luego sin confirmar, luego la hora más próxima.</div>
   <table><tr><th>#</th><th>Paciente</th><th>Cita</th><th>Inasist. 90 d</th><th>Estado</th></tr>
-  @foreach($recordatorios as $i => $x)<tr><td>{{ $i + 1 }}</td><td>{{ $x['cita']->paciente_id }} @if($x['inasistencias'] >= 2)<span class="riesgo">riesgo</span>@endif</td><td>{{ $x['cita']->inicio->format('d-m H:i') }}</td><td>{{ $x['inasistencias'] }}</td><td><span class="p e-{{ $x['cita']->estado->value }}">{{ $x['cita']->estado->value }}</span></td></tr>@endforeach
+  @foreach($recordatorios as $i => $x)<tr><td>{{ $i + 1 }}</td><td><a href="{{ route('paciente', $x['cita']->paciente_id) }}">{{ $x['cita']->paciente_id }}</a> @if($x['inasistencias'] >= 2)<span class="riesgo">riesgo</span>@endif</td><td>{{ $x['cita']->inicio->format('d-m H:i') }}</td><td>{{ $x['inasistencias'] }}</td><td><span class="p e-{{ $x['cita']->estado->value }}">{{ $x['cita']->estado->value }}</span></td></tr>@endforeach
   </table>
 </div>
 <div class="card"><h3>Historial de ofertas</h3>

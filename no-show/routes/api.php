@@ -9,5 +9,7 @@ Route::post('/citas/{cita}/estado', [NoShowController::class, 'cambiarEstado']);
 Route::get('/cupos', [NoShowController::class, 'cupos']);
 Route::get('/cupos/{cupo}/candidatos', [NoShowController::class, 'candidatos']);
 Route::post('/ofertas/{oferta}/responder', [NoShowController::class, 'responder']);
+Route::get('/pacientes/{paciente}', [NoShowController::class, 'paciente']);
+Route::get('/catalogos', [NoShowController::class, 'catalogos']);
 Route::get('/panel', [NoShowController::class, 'panel']);
 Route::get('/recordatorios', [NoShowController::class, 'recordatorios']);

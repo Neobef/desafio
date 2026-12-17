@@ -1,58 +1,58 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# No-show: cupos que no se pierden
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Herramienta para la secretaria de admisión de un centro médico ambulatorio ficticio: ver la agenda del día, registrar quién llegó, no asistió o canceló, y ofrecer cada cupo liberado a la persona correcta de la lista de espera. Incluye panel para la jefa del centro, API JSON y pruebas.
+Todos los datos del paquete son ficticios.
 
-## About Laravel
+## Cómo ejecutar
+git clone <url-del-repo> && cd <carpeta>
+composer install
+copy .env.example .env      (en Linux/Mac: cp .env.example .env)
+php artisan key:generate
+php artisan migrate --seed --seeder=DatosCsvSeeder
+php artisan serve
+php artisan test
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Qué hace (historias de usuario)
+- **Agenda por día** (calendario, flechas, «Hoy»): citas por profesional y box con su estado y los cambios permitidos. Días anteriores sin agenda detallada muestran el historial de asistencia (hasta 6 meses) en solo lectura.
+- **Registrar llegó / no asistió / canceló** (R1) con los botones de cada cita.
+- **Cupos y ofertas**: al cancelar con 60 min o más (R2) se ofrece a la primera persona, con el motivo, quiénes siguen en la fila y a quiénes se descartó y por qué (R4).
+- **Aceptó / rechazó / no contestó**: pasa a la siguiente; cada oferta queda registrada y no se puede borrar (R5).
+- **Panel de la jefa**: cupos liberados y recuperados, tasa, motivos de pérdida, historial de ofertas y cifras de los últimos 6 meses.
+- **Recordatorios priorizados**: más inasistencias en 90 días, luego sin confirmar, luego la hora más próxima.
+- **Ficha de paciente**: asistencia de 6 meses, citas y lista de espera.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Cómo se usan los archivos del paquete
+| Archivo | Uso |
+|---|---|
+| `agenda.csv` | Se carga en `citas` (incluye consulta clínica e identificador) |
+| `lista_espera.csv` | Se carga en `lista_espera`; base de R3 y R4 |
+| `centros.csv` | Se carga en `centros`; se muestra con comuna y región oficiales |
+| `historial_asistencia.csv` | Base de R7, de los días pasados del calendario y del panel |
+| `ejemplos_aceptacion.json` | Leído directamente por `EjemplosAceptacionTest` (CA1-CA5 y los dos ejemplos con los archivos) |
+| `codigos_n231/*.csv` | Listas oficiales (especialidad, consulta clínica, identificador, región, comuna) leídas por `app/Support/NormaN231.php`; el seeder rechaza códigos que no estén y se muestran los nombres oficiales |
+| `CODIGOS_N231.md` | Referencia de qué códigos usa el paquete |
+| `LEEME.txt` | Fecha de referencia, estados y diccionario de columnas |
+Las listas originales de la Norma N°231 están copiadas sin cambios en `database/data/codigos_n231/`.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Reglas de negocio
+R1 `EstadoCita` · R2 y R6 `CitaService` · R3, R4 y R5 `ListaEsperaService` · R7 `RiesgoService`. El riesgo se calcula con los 90 días hasta el día que se está mirando.
 
-## Learning Laravel
+## API (JSON)
+`GET /api/agenda?fecha=` · `POST /api/citas/{id}/estado` · `GET /api/cupos` · `GET /api/cupos/{id}/candidatos` · `POST /api/ofertas/{id}/responder` · `GET /api/panel` · `GET /api/recordatorios` · `GET /api/pacientes/{id}` · `GET /api/catalogos`. Parámetro opcional `ahora=` para simular la hora.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Decisiones
+- R1 al pie de la letra: agendada no pasa directo a `llego`; primero se confirma.
+- R4 considera cualquier solapamiento de horario, no solo igual hora de inicio.
+- Quien acepta recibe una cita nueva en el mismo box y hora, y sale de la lista de espera.
+- Una oferta a la vez por cupo; la oferta nace `pendiente` y se completa con la respuesta.
+- Los días pasados con solo historial son de solo lectura, porque el historial no trae hora, profesional ni box.
+- Nombres de especialidad: se muestran los oficiales de la N°231, que difieren de los del CSV (p. ej. «Salud mental» → «Psiquiatría Adulto»).
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Qué dejé fuera
+- Login real (se elige la secretaria en una lista), envío real de llamadas o mensajes, integración con la ficha clínica.
+- Motivo de cancelación, edición de estados de días pasados, carga de CSV desde la pantalla, URL desplegada de esta versión.
+- Zona horaria: se usa la del servidor.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
-```
-
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Cómo usé y validé la IA
+- Claude (Anthropic) generó el código a partir del enunciado, iterando con los CSV entregados. La primera versión fue un prototipo web de una página con las mismas reglas.
+- Validación: pruebas automáticas basadas en `ejemplos_aceptacion.json`, más pruebas de transiciones, lista de espera, consistencia de los CSV y pantallas. Claude no pudo ejecutar PHP en su entorno, por lo que las pruebas de Laravel las corre quien lo instala: **resultado de `php artisan test`: 33 pruebas, 33 pasan

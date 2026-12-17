@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\EstadoCita;
+use App\Support\NormaN231;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -26,6 +27,18 @@ class Cita extends Model
     public function fin(): Carbon
     {
         return $this->inicio->copy()->addMinutes($this->duracion_min);
+    }
+
+    /** Nombre oficial del tipo de consulta (Norma N°231). */
+    public function consultaNombre(): string
+    {
+        return NormaN231::nombre(NormaN231::consultas(), $this->tipo_consulta_codigo);
+    }
+
+    /** Nombre oficial del tipo de identificador del paciente (Norma N°231). */
+    public function identificadorNombre(): string
+    {
+        return NormaN231::nombre(NormaN231::identificadores(), $this->tipo_identificador);
     }
 
     /** Relación: la especialidad de la cita (se une por el código N°231). */

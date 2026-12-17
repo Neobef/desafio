@@ -12,8 +12,14 @@
   @endforeach
   </div>
   @endif
+  @if(isset($fila[$q->id]) && $fila[$q->id]->isNotEmpty())
+    <p class="mu">Siguientes en la fila: @foreach($fila[$q->id]->take(5) as $w){{ $w->paciente_id }} ({{ $w->prioridad }}, {{ $w->fecha_ingreso->format('d-m') }}){{ $loop->last ? '' : ', ' }}@endforeach</p>
+  @endif
+  @if($descartados[$q->id]->isNotEmpty())
+    <p class="mu">No se les ofrece este cupo: @foreach($descartados[$q->id] as $x){{ $x['paciente_id'] }} ({{ $x['prioridad'] }}): {{ $x['motivo'] }}{{ $loop->last ? '' : '; ' }}@endforeach</p>
+  @endif
   <table><tr><th>Paciente</th><th>Prioridad</th><th>Ofrecida</th><th>Respuesta</th><th>Registró</th></tr>
-  @foreach($q->ofertas as $o)<tr><td>{{ $o->paciente_id }}</td><td>{{ $o->prioridad }}</td><td>{{ $o->ofrecida_en->format('d-m H:i') }}</td><td>{{ $o->respuesta }}</td><td>{{ $o->registrada_por ?? '—' }}</td></tr>@endforeach
+  @foreach($q->ofertas as $o)<tr><td><a href="{{ route('paciente', $o->paciente_id) }}">{{ $o->paciente_id }}</a></td><td>{{ $o->prioridad }}</td><td>{{ $o->ofrecida_en->format('d-m H:i') }}</td><td>{{ $o->respuesta }}</td><td>{{ $o->registrada_por ?? '—' }}</td></tr>@endforeach
   </table>
 </div>
 @empty

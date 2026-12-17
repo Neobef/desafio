@@ -12,7 +12,7 @@
     <tr><th>Paciente</th><th>Especialidad</th><th>Prioridad</th><th>Ingreso</th><th>Centro</th></tr>
     @forelse($lista as $w)
     <tr>
-      <td>{{ $w->paciente_id }} @if($conteos->get($w->paciente_id, 0) >= 2)<span class="riesgo">riesgo de inasistencia</span>@endif</td>
+      <td><a href="{{ route('paciente', $w->paciente_id) }}">{{ $w->paciente_id }}</a> @if($conteos->get($w->paciente_id, 0) >= 2)<span class="riesgo">riesgo de inasistencia</span>@endif</td>
       <td>{{ $w->especialidad->nombre ?? $w->especialidad_codigo }}</td>
       <td>{{ $w->prioridad }}</td><td>{{ $w->fecha_ingreso->format('d-m-Y') }}</td><td>{{ $w->centro_id }}</td>
     </tr>

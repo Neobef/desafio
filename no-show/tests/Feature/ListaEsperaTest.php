@@ -39,12 +39,15 @@ class ListaEsperaTest extends TestCase
         return app(CitaService::class)->cambiarEstado(Cita::find('CIT-1'), EstadoCita::Cancelada, Carbon::parse('2026-12-17 08:00'));
     }
 
-    /** CA1 + R3 + R4: orden 022, 014, 031 y PAC-070 (otro centro) queda fuera. */
+    /**
+     * CA1 + R3 + R4: la primera oferta va a PAC-022; quienes siguen en la fila son 014 y 031;
+     * PAC-070 (otro centro) queda fuera. (candidatos() no incluye a quien ya tiene oferta.)
+     */
     public function test_ca1_orden_de_la_lista_de_espera(): void
     {
         $cupo = $this->liberar();
-        $this->assertSame(['PAC-022', 'PAC-014', 'PAC-031'], app(ListaEsperaService::class)->candidatos($cupo)->pluck('paciente_id')->all());
         $this->assertSame('PAC-022', $cupo->ofertaPendiente()->paciente_id);
+        $this->assertSame(['PAC-014', 'PAC-031'], app(ListaEsperaService::class)->candidatos($cupo)->pluck('paciente_id')->all());
     }
 
     /** CA2: si PAC-022 rechaza, pasa a PAC-014 y quedan 2 ofertas registradas. */
@@ -70,7 +73,7 @@ class ListaEsperaTest extends TestCase
         $cupo = $this->liberar();
         app(ListaEsperaService::class)->responder($cupo->ofertaPendiente(), 'acepta', 'Secretaria 1', Carbon::parse('2026-12-17 08:05'));
         $this->assertSame('recuperado', $cupo->fresh()->estado);
-        $this->assertTrue(Cita::where('paciente_id', 'PAC-022')->where('inicio', '2026-12-17 10:00')->exists());
+        $this->assertTrue(Cita::where('paciente_id', 'PAC-022')->where('inicio', '2026-12-17 10:00:00')->exists());
         $this->assertFalse(ListaEspera::where('paciente_id', 'PAC-022')->first()->activa);
     }
 
