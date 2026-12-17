@@ -47,10 +47,11 @@ R1 `EstadoCita` · R2 y R6 `CitaService` · R3, R4 y R5 `ListaEsperaService` · 
 - Una oferta a la vez por cupo; la oferta nace `pendiente` y se completa con la respuesta.
 - Los días pasados con solo historial son de solo lectura, porque el historial no trae hora, profesional ni box.
 - Nombres de especialidad: se muestran los oficiales de la N°231, que difieren de los del CSV (p. ej. «Salud mental» → «Psiquiatría Adulto»).
+- no desplegado; se ejecuta localmente
 
 ## Qué dejé fuera
 - Login real (se elige la secretaria en una lista), envío real de llamadas o mensajes, integración con la ficha clínica.
-- Motivo de cancelación, edición de estados de días pasados, carga de CSV desde la pantalla, URL desplegada de esta versión.
+- Motivo de cancelación, edición de estados de días pasados, carga de CSV desde la pantalla.
 - Zona horaria: se usa la del servidor.
 
 ## Cómo usé y validé la IA
